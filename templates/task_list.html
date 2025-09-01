@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+{% block title %}Lista de tareas{% endblock %}
+
+{% block content %}
+<section class="mb-6">
+    <!-- Filtros con estilo oscuro -->
+    <form method="GET" action="{{ url_for('tasks.index') }}" class="flex flex-wrap gap-4 items-center bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-md">
+        <label class="flex flex-col text-gray-300 text-sm">
+            Estado:
+            <select name="state" onchange="this.form.submit()"
+                    class="mt-1 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 border border-gray-600 focus:ring-2 focus:ring-purple-500">
+                <option value="all" {% if state == 'all' %}selected{% endif %}>Todas</option>
+                <option value="pending" {% if state == 'pending' %}selected{% endif %}>Pendientes</option>
+                <option value="completed" {% if state == 'completed' %}selected{% endif %}>Completadas</option>
+            </select>
+        </label>
+
+        <label class="flex flex-col text-gray-300 text-sm">
+            Orden:
+            <select name="sort" onchange="this.form.submit()"
+                    class="mt-1 bg-gray-700 text-gray-100 rounded-lg px-3 py-2 border border-gray-600 focus:ring-2 focus:ring-purple-500">
+                <option value="due_date" {% if sort == 'due_date' %}selected{% endif %}>Fecha vencimiento</option>
+                <option value="title" {% if sort == 'title' %}selected{% endif %}>Título</option>
+            </select>
+        </label>
+
+        <noscript>
+            <button type="submit" class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg shadow-md">
+                Aplicar
+            </button>
+        </noscript>
+    </form>
+</section>
+
+{% if tasks|length == 0 %}
+    <p class="text-gray-400 text-center text-lg">✨ No hay tareas para mostrar.</p>
+{% else %}
+<div class="grid gap-4">
+    {% for task in tasks %}
+    <div class="flex justify-between items-start bg-gray-700 hover:bg-gray-600 rounded-xl p-4 shadow-lg border border-gray-600 transition">
+        <div>
+            <h3 class="text-lg font-semibold {% if task.completed %}line-through text-gray-400{% else %}text-white{% endif %}">
+                {{ task.title }}
+            </h3>
+
+            {% if task.description %}
+            <p class="text-sm text-gray-300 mt-1">{{ task.description }}</p>
+            {% endif %}
+
+            {% if task.due_date %}
+            <p class="text-xs mt-2 {% if task.is_overdue and not task.completed %}text-red-400{% else %}text-gray-400{% endif %}">
+                📅 Vence: {{ task.due_date.strftime('%Y-%m-%d') }}
+            </p>
+            {% endif %}
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <!-- Botón toggle completada -->
+            <form method="POST" action="{{ url_for('tasks.toggle_task', task_id=task.id) }}">
+                <button type="submit"
+                        class="w-full px-3 py-1 rounded-lg text-sm font-semibold shadow-md transition transform hover:scale-105
+                        {% if task.completed %}
+                            bg-yellow-600 hover:bg-yellow-500 text-white
+                        {% else %}
+                            bg-green-600 hover:bg-green-500 text-white
+                        {% endif %}">
+                    {% if task.completed %}↩ Pendiente{% else %}✔ Completada{% endif %}
+                </button>
+            </form>
+
+            <!-- Botón editar -->
+            <a href="{{ url_for('tasks.edit_task', task_id=task.id) }}"
+               class="w-full text-center bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded-lg text-sm font-semibold shadow-md transition transform hover:scale-105">
+                ✏ Editar
+            </a>
+
+            <!-- Botón eliminar -->
+            <form method="POST" action="{{ url_for('tasks.delete_task', task_id=task.id) }}"
+                  onsubmit="return confirm('¿Eliminar esta tarea?');">
+                <button type="submit"
+                        class="w-full bg-red-600 hover:bg-red-500 text-white px-3 py-1 rounded-lg text-sm font-semibold shadow-md transition transform hover:scale-105">
+                    🗑 Eliminar
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+

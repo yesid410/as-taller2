@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+{% block title %}{{ 'Editar tarea' if task else 'Nueva tarea' }}{% endblock %}
+
+{% block content %}
+    <h2 class="text-2xl font-bold text-purple-400 mb-4">
+        {{ '✏️ Editar tarea' if task else '➕ Nueva tarea' }}
+    </h2>
+
+    {% if errors %}
+        <ul class="bg-red-900 border border-red-700 text-red-200 p-3 rounded-lg mb-4">
+            {% for e in errors %}
+                <li>⚠ {{ e }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="POST" class="space-y-4">
+        <!-- Campo: Título -->
+        <label class="block">
+            <span class="block text-gray-300 font-semibold mb-1">Título *</span>
+            <input type="text" name="title" required
+                   value="{% if form %}{{ form.title }}{% elif task %}{{ task.title }}{% endif %}"
+                   class="w-full px-3 py-2 rounded-lg bg-gray-700 text-gray-100 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-purple-500">
+        </label>
+
+        <!-- Campo: Descripción -->
+        <label class="block">
+            <span class="block text-gray-300 font-semibold mb-1">Descripción</span>
+            <textarea name="description" rows="4"
+                      class="w-full px-3 py-2 rounded-lg bg-gray-700 text-gray-100 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-purple-500">{% if form %}{{ form.description }}{% elif task %}{{ task.description }}{% endif %}</textarea>
+        </label>
+
+        <!-- Campo: Fecha de vencimiento -->
+        <label class="block">
+            <span class="block text-gray-300 font-semibold mb-1">Fecha de vencimiento</span>
+            <input type="date" name="due_date"
+                   value="{% if form and form.due_date %}{{ form.due_date }}{% elif task and task.due_date %}{{ task.due_date.strftime('%Y-%m-%d') }}{% endif %}"
+                   class="w-full px-3 py-2 rounded-lg bg-gray-700 text-gray-100 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-purple-500">
+        </label>
+
+        <!-- Checkbox: Completada -->
+        {% if task %}
+        <label class="flex items-center gap-2 text-gray-300">
+            <input type="checkbox" name="completed"
+                   {% if (form and form.completed) or (task and task.completed) %}checked{% endif %}
+                   class="w-4 h-4 accent-purple-500">
+            Completada
+        </label>
+        {% endif %}
+
+        <!-- Acciones -->
+        <div class="flex gap-3 pt-4">
+            <button type="submit"
+                    class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-4 py-2 rounded-lg shadow-md transition transform hover:scale-105">
+                Guardar
+            </button>
+            <a href="{{ url_for('tasks.index') }}"
+               class="bg-gray-600 hover:bg-gray-500 text-gray-100 px-4 py-2 rounded-lg shadow-md transition transform hover:scale-105">
+                Cancelar
+            </a>
+        </div>
+    </form>
+{% endblock %}
+
+

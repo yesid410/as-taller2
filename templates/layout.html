@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}MIS TAREAS{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- TailwindCSS CDN para estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tus estilos personalizados -->
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-gray-100">
+
+    <!-- Header oscuro con sombra -->
+    <header class="sticky top-0 bg-gray-950 shadow-lg z-10">
+        <div class="max-w-4xl mx-auto flex justify-between items-center p-4">
+            <h1 class="text-2xl font-bold tracking-wide text-purple-400 hover:text-purple-300 transition">
+                <a href="{{ url_for('tasks.index') }}">MIS TAREAS</a>
+            </h1>
+            <nav class="flex gap-3">
+                <a class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-4 py-2 rounded-xl shadow-md transition transform hover:scale-105"
+                   href="{{ url_for('tasks.add_task') }}">
+                    ➕ Nueva Tarea
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenedor principal -->
+    <main class="max-w-4xl mx-auto p-6">
+        <div class="bg-gray-800 rounded-2xl shadow-xl p-6 border border-gray-700">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer minimalista -->
+    <footer class="text-center text-sm text-gray-500 py-4 border-t border-gray-700">
+        © {{ 2025 }} - Gestor de Tareas | Desarrollado por yesid
+    </footer>
+
+    <!-- Animación de aparición -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const card = document.querySelector("main div");
+            card.classList.add("transition", "duration-700", "ease-out", "opacity-0");
+            setTimeout(() => card.classList.remove("opacity-0"), 50);
+        });
+    </script>
+</body>
+</html>
